@@ -4,11 +4,9 @@ from contextlib import contextmanager
 
 import pytest
 import requests
+from espn import EspnClient, Scoreboard
 from werkzeug.serving import make_server
 from werkzeug.wrappers import Request, Response
-
-from espn import EspnClient, Scoreboard
-
 
 RAW_SCOREBOARD = {
     "season": {"year": 2026},
@@ -60,9 +58,7 @@ class FakeEspn:
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        self.requests.append(
-            {"path": request.path, "args": request.args.to_dict()}
-        )
+        self.requests.append({"path": request.path, "args": request.args.to_dict()})
         response = Response(
             json.dumps(self.payload),
             status=self.status,
@@ -125,6 +121,5 @@ def test_scoreboard_response_parses_into_model():
 
 def test_scoreboard_raises_on_http_error():
     fake = FakeEspn(status=500)
-    with espn_server(fake) as url:
-        with pytest.raises(requests.HTTPError):
-            _client(url).scoreboard()
+    with espn_server(fake) as url, pytest.raises(requests.HTTPError):
+        _client(url).scoreboard()

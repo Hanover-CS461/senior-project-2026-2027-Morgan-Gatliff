@@ -152,7 +152,7 @@ while True:
     try:
         board = Scoreboard.from_raw(get_json(SCOREBOARD_URL))
         game = board.game_for_team("7")
-    except Exception as exc:          # network error, bad JSON, etc.
+    except Exception as exc:  # network error, bad JSON, etc.
         print("poll failed:", exc)
         time.sleep(POLL_SECONDS)
         continue

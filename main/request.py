@@ -38,6 +38,7 @@ TEAM_IDS = {
     "34": "Houston Texans",
 }
 
+
 def summarize(game) -> str:
     out = [game.name, game.status.label]
     for t in game.teams:
@@ -46,13 +47,14 @@ def summarize(game) -> str:
     if game.situation:
         s = game.situation
         out.append(f"ball: {s.possession_text} {s.down} & {s.distance}")
-    
+
     for cat in game.leaders:
         top = cat.leaders[0] if cat.leaders else None
         if top:
             out.append(f"{cat.name}: {top.name} - {top.display_value}")
 
     return "\n".join(out)
+
 
 def show(team_id: str) -> None:
     client = EspnClient()
@@ -62,9 +64,10 @@ def show(team_id: str) -> None:
     if game is None:
         print(f"No game found for team {team_id}.")
         return
-    
+
     print(f"Week {board.week}, {board.season}")
     print(summarize(game))
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Show an NFL team's game.")

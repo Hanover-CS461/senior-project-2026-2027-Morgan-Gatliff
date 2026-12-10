@@ -115,11 +115,11 @@ Given the `Game.from_raw` and `Team.from_raw` from Section 3, make each of these
 return a sensible default instead of raising:
 
 ```python
-Scoreboard.from_raw({})                                  # no events at all
-Game.from_raw({})                                        # no competitions -> currently a KeyError
-Game.from_raw({"competitions": [{}]})                    # competition with no status/competitors
+Scoreboard.from_raw({})  # no events at all
+Game.from_raw({})  # no competitions -> currently a KeyError
+Game.from_raw({"competitions": [{}]})  # competition with no status/competitors
 Team.from_raw({"id": "7", "team": {"abbreviation": "DEN"}})  # no score/records
-LeaderCategory.from_raw({"name": "sacks", "leaders": []})    # empty category
+LeaderCategory.from_raw({"name": "sacks", "leaders": []})  # empty category
 ```
 
 **Approach:**

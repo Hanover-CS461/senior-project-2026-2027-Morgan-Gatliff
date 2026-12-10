@@ -174,7 +174,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class WeekEntry:
     label: str
-    value: str          # keep as string: it is a query param value
+    value: str  # keep as string: it is a query param value
     start_date: str
     end_date: str
     detail: str = ""
@@ -194,7 +194,7 @@ class WeekEntry:
 class SeasonSection:
     label: str
     value: str
-    entries: tuple      # of WeekEntry
+    entries: tuple  # of WeekEntry
 
     @classmethod
     def from_raw(cls, raw: dict) -> "SeasonSection":
@@ -207,14 +207,12 @@ class SeasonSection:
 
 @dataclass(frozen=True)
 class Calendar:
-    sections: tuple     # of SeasonSection
+    sections: tuple  # of SeasonSection
 
     @classmethod
     def from_raw(cls, raw: dict) -> "Calendar":
         return cls(
-            sections=tuple(
-                SeasonSection.from_raw(s) for s in raw.get("sections", [])
-            )
+            sections=tuple(SeasonSection.from_raw(s) for s in raw.get("sections", []))
         )
 
     def entries(self):

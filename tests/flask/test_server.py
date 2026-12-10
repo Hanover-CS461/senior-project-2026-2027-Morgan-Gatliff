@@ -1,12 +1,10 @@
 import threading
 from contextlib import contextmanager
 
-import requests
-from werkzeug.serving import make_server
-
 import flask_server
+import requests
 from cache import TTLCache
-
+from werkzeug.serving import make_server
 
 RAW_SCOREBOARD = {
     "season": {"year": 2026},
@@ -124,12 +122,8 @@ def test_week_returns_games(monkeypatch):
 def test_week_is_cached(monkeypatch):
     with serve(monkeypatch) as (base, client):
         session = _session()
-        first = session.get(
-            f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5
-        )
-        second = session.get(
-            f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5
-        )
+        first = session.get(f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5)
+        second = session.get(f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5)
 
     assert first.status_code == 200
     assert second.status_code == 200
@@ -139,9 +133,7 @@ def test_week_is_cached(monkeypatch):
 def test_week_etag_returns_304(monkeypatch):
     with serve(monkeypatch) as (base, client):
         session = _session()
-        first = session.get(
-            f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5
-        )
+        first = session.get(f"{base}/api/week?week=6&seasontype=2&live=1", timeout=5)
         etag = first.headers["ETag"]
         second = session.get(
             f"{base}/api/week?week=6&seasontype=2&live=1",
@@ -163,12 +155,8 @@ def test_week_requires_week(monkeypatch):
 def test_winprobability_is_cached(monkeypatch):
     with serve(monkeypatch) as (base, client):
         session = _session()
-        first = session.get(
-            f"{base}/api/winprobability/401872995?live=1", timeout=5
-        )
-        second = session.get(
-            f"{base}/api/winprobability/401872995?live=1", timeout=5
-        )
+        first = session.get(f"{base}/api/winprobability/401872995?live=1", timeout=5)
+        second = session.get(f"{base}/api/winprobability/401872995?live=1", timeout=5)
 
     assert first.status_code == 200
     assert second.status_code == 200
@@ -179,9 +167,7 @@ def test_winprobability_is_cached(monkeypatch):
 def test_winprobability_etag_returns_304(monkeypatch):
     with serve(monkeypatch) as (base, _):
         session = _session()
-        first = session.get(
-            f"{base}/api/winprobability/401872995?live=1", timeout=5
-        )
+        first = session.get(f"{base}/api/winprobability/401872995?live=1", timeout=5)
         etag = first.headers["ETag"]
         second = session.get(
             f"{base}/api/winprobability/401872995?live=1",

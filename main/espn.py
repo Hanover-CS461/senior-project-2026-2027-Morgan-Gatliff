@@ -1,17 +1,19 @@
-import requests
 from dataclasses import dataclass
-from typing import Optional
+
+import requests
 
 url = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?week=6&seasontype=2"
+
 
 class EspnClient:
     BASE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
     CORE_BASE = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl"
     WEB_BASE = "https://site.web.api.espn.com/apis/v2/sports/football/nfl"
+
     def __init__(self, base=None) -> None:
         self._session = requests.Session()
         self.base = base or self.BASE
-    
+
     def calendar(self) -> dict:
         r = self._session.get(f"{self.CORE_BASE}/calendar/ondays", timeout=10)
         r.raise_for_status()
@@ -41,16 +43,16 @@ class EspnClient:
         if season is not None:
             params["season"] = season
 
-        r = self._session.get(
-            f"{self.WEB_BASE}/standings", params=params, timeout=15
-        )
+        r = self._session.get(f"{self.WEB_BASE}/standings", params=params, timeout=15)
         r.raise_for_status()
         return r.json()
 
     def scoreboard(self, week=None, seasontype=None) -> dict:
         params = {}
-        if week: params["week"] = week
-        if seasontype: params["seasontype"] = seasontype
+        if week:
+            params["week"] = week
+        if seasontype:
+            params["seasontype"] = seasontype
 
         r = self._session.get(f"{self.base}/scoreboard", params=params, timeout=10)
 
@@ -70,33 +72,32 @@ class GameStatus:
     def from_raw(cls, raw: dict) -> "GameStatus":
         t = raw.get("type", {})
         return cls(
-            state = t.get("state", "pre"),
-            period = raw.get("period", 0),
-            display_clock = raw.get("displayClock", "0:00"),
-            completed = t.get("completed", False),
-            detail = t.get("detail", "")
+            state=t.get("state", "pre"),
+            period=raw.get("period", 0),
+            display_clock=raw.get("displayClock", "0:00"),
+            completed=t.get("completed", False),
+            detail=t.get("detail", ""),
         )
 
     @property
     def is_live(self) -> bool:
         return self.state == "in"
-    
+
     @property
     def is_final(self) -> bool:
         return self.state == "post"
-    
+
     @property
     def label(self) -> str:
-        if self.is_live: return self.detail
-        if self.is_final: return "Final"
+        if self.is_live:
+            return self.detail
+        if self.is_final:
+            return "Final"
         return self.detail
-    
+
     def to_dict(self):
-        return {
-            "state": self.state,
-            "clock": self.display_clock,
-            "label": self.label
-        }
+        return {"state": self.state, "clock": self.display_clock, "label": self.label}
+
 
 @dataclass(frozen=True)
 class Play:
@@ -109,11 +110,11 @@ class Play:
     @classmethod
     def from_raw(cls, raw: dict) -> "Play":
         return cls(
-            id = raw.get("id", ""),
-            text = raw.get("text", ""),
-            play_type = raw.get("type", {}).get("text", ""),
-            yardage = raw.get("statYardage", 0),
-            team_id = raw.get("team", {}).get("id", "")
+            id=raw.get("id", ""),
+            text=raw.get("text", ""),
+            play_type=raw.get("type", {}).get("text", ""),
+            yardage=raw.get("statYardage", 0),
+            team_id=raw.get("team", {}).get("id", ""),
         )
 
     def to_dict(self):
@@ -122,8 +123,9 @@ class Play:
             "text": self.text,
             "type": self.play_type,
             "yardage": self.yardage,
-            "teamId": self.team_id
+            "teamId": self.team_id,
         }
+
 
 @dataclass(frozen=True)
 class Situation:
@@ -135,23 +137,23 @@ class Situation:
     possession_text: str
     home_timeouts: int
     away_timeouts: int
-    last_play: Optional[Play] = None
+    last_play: Play | None = None
 
     @classmethod
     def from_raw(cls, raw: dict) -> "Situation":
         lp = raw.get("lastPlay")
         return cls(
-            possession = raw.get("possession", ""),
-            down = raw.get("down", 0),
-            distance = raw.get("distance", 0),
-            yard_line = raw.get("yardLine", 0),
-            is_red_zone = raw.get("isRedZone", False),
-            possession_text = raw.get("possessionText", ""),
-            home_timeouts = raw.get("homeTimeouts", 0),
-            away_timeouts = raw.get("awayTimeouts", 0),
-            last_play = Play.from_raw(lp) if lp else None,
+            possession=raw.get("possession", ""),
+            down=raw.get("down", 0),
+            distance=raw.get("distance", 0),
+            yard_line=raw.get("yardLine", 0),
+            is_red_zone=raw.get("isRedZone", False),
+            possession_text=raw.get("possessionText", ""),
+            home_timeouts=raw.get("homeTimeouts", 0),
+            away_timeouts=raw.get("awayTimeouts", 0),
+            last_play=Play.from_raw(lp) if lp else None,
         )
-    
+
     def to_dict(self):
         return {
             "possession": self.possession,
@@ -165,6 +167,7 @@ class Situation:
             "lastPlay": self.last_play.to_dict() if self.last_play else None,
         }
 
+
 @dataclass(frozen=True)
 class Leader:
     athlete_id: int
@@ -175,18 +178,18 @@ class Leader:
     jersey: str = ""
 
     @classmethod
-    def from_raw(cls, raw:dict) -> "Leader":
+    def from_raw(cls, raw: dict) -> "Leader":
         a = raw.get("athlete", {})
         headshot = a.get("headshot", "")
         if isinstance(headshot, dict):
             headshot = headshot.get("href", "")
         return cls(
-            athlete_id = a.get("id", ""),
-            name = a.get("fullName", "") or a.get("displayName", ""),
-            display_value = raw.get("displayValue", ""),
-            headshot = headshot,
-            position = a.get("position", {}).get("abbreviation", ""),
-            jersey = a.get("jersey", "")
+            athlete_id=a.get("id", ""),
+            name=a.get("fullName", "") or a.get("displayName", ""),
+            display_value=raw.get("displayValue", ""),
+            headshot=headshot,
+            position=a.get("position", {}).get("abbreviation", ""),
+            jersey=a.get("jersey", ""),
         )
 
     def to_dict(self):
@@ -196,8 +199,9 @@ class Leader:
             "value": self.display_value,
             "headshot": self.headshot,
             "position": self.position,
-            "jersey": self.jersey
+            "jersey": self.jersey,
         }
+
 
 @dataclass(frozen=True)
 class LeaderCategory:
@@ -208,9 +212,9 @@ class LeaderCategory:
     def from_raw(cls, raw: dict) -> "LeaderCategory":
         return cls(
             name=raw.get("name", ""),
-            leaders = tuple(Leader.from_raw(l) for l in raw.get("leaders", [])),
+            leaders=tuple(Leader.from_raw(l) for l in raw.get("leaders", [])),
         )
-    
+
     def to_dict(self):
         top = self.leaders[0] if self.leaders else None
         return {
@@ -219,8 +223,9 @@ class LeaderCategory:
             "value": top.display_value if top else None,
             "headshot": top.headshot if top else None,
             "position": top.position if top else None,
-            "jersey": top.jersey if top else None
+            "jersey": top.jersey if top else None,
         }
+
 
 @dataclass(frozen=True)
 class Team:
@@ -241,19 +246,19 @@ class Team:
         recs = raw.get("records", [])
         overall = next(
             (r.get("summary", "") for r in recs if r.get("name") == "overall"),
-            recs[0]["summary"] if recs else ""
+            recs[0]["summary"] if recs else "",
         )
         return cls(
-            id = raw.get("id", ""),
-            abbr = t.get("abbreviation", ""),
-            name = t.get("displayName", ""),
-            score = raw.get("score", "0"),
-            home_away = raw.get("homeAway", ""),
-            record = overall,
-            winner = raw.get("winner", False),
-            logo = t.get("logo", ""),
-            color = t.get("color", ""),
-            alt_color = t.get("alternateColor", "")
+            id=raw.get("id", ""),
+            abbr=t.get("abbreviation", ""),
+            name=t.get("displayName", ""),
+            score=raw.get("score", "0"),
+            home_away=raw.get("homeAway", ""),
+            record=overall,
+            winner=raw.get("winner", False),
+            logo=t.get("logo", ""),
+            color=t.get("color", ""),
+            alt_color=t.get("alternateColor", ""),
         )
 
     def to_dict(self):
@@ -267,8 +272,9 @@ class Team:
             "winner": self.winner,
             "logo": self.logo,
             "color": self.color,
-            "alternateColor": self.alt_color
+            "alternateColor": self.alt_color,
         }
+
 
 @dataclass(frozen=True)
 class Game:
@@ -277,7 +283,7 @@ class Game:
     date: str
     status: GameStatus
     teams: tuple
-    situation: Optional[Situation]
+    situation: Situation | None
     leaders: tuple
 
     @classmethod
@@ -285,18 +291,18 @@ class Game:
         comp = raw["competitions"][0]
         sit = comp.get("situation")
         return cls(
-            id = raw.get("id", ""),
-            name = raw.get("name", ""),
-            date = raw.get("date", ""),
-            status = GameStatus.from_raw(comp["status"]),
-            teams = tuple(Team.from_raw(c) for c in comp.get("competitors", [])),
-            situation = Situation.from_raw(sit) if sit else None,
-            leaders = tuple(LeaderCategory.from_raw(c) for c in comp.get("leaders", []))
+            id=raw.get("id", ""),
+            name=raw.get("name", ""),
+            date=raw.get("date", ""),
+            status=GameStatus.from_raw(comp["status"]),
+            teams=tuple(Team.from_raw(c) for c in comp.get("competitors", [])),
+            situation=Situation.from_raw(sit) if sit else None,
+            leaders=tuple(LeaderCategory.from_raw(c) for c in comp.get("leaders", [])),
         )
-    
-    def team_by_id(self, team_id: str) -> Optional[Team]:
+
+    def team_by_id(self, team_id: str) -> Team | None:
         return next((t for t in self.teams if t.id == team_id), None)
-    
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -308,24 +314,27 @@ class Game:
             "leaders": [c.to_dict() for c in self.leaders],
         }
 
+
 @dataclass(frozen=True)
 class Scoreboard:
     games: tuple
-    week: Optional[int]
-    season: Optional[int]
+    week: int | None
+    season: int | None
     bye_teams: tuple = ()
 
     @classmethod
     def from_raw(cls, raw: dict) -> "Scoreboard":
         week = raw.get("week", {})
         return cls(
-            games = tuple(Game.from_raw(e) for e in raw.get("events", [])),
-            week = week.get("number"),
-            season = raw.get("season", {}).get("year"),
-            bye_teams = tuple(team.get("abbreviation", "") for team in week.get("teamsOnBye", []))
+            games=tuple(Game.from_raw(e) for e in raw.get("events", [])),
+            week=week.get("number"),
+            season=raw.get("season", {}).get("year"),
+            bye_teams=tuple(
+                team.get("abbreviation", "") for team in week.get("teamsOnBye", [])
+            ),
         )
-    
-    def game_for_team(self, team_id: str) -> Optional[Game]:
+
+    def game_for_team(self, team_id: str) -> Game | None:
         for g in self.games:
             if g.team_by_id(team_id):
                 return g
@@ -333,7 +342,6 @@ class Scoreboard:
 
     def live_games(self):
         return [g for g in self.games if g.status.is_live]
-    
+
     def to_ticker(self):
         return [g.to_dict() for g in self.games]
-    

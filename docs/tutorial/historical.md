@@ -51,17 +51,12 @@ Use this when you know a calendar date but not the week number.
 Reuse `get_json` and `Scoreboard` from the previous sections:
 
 ```python
-previous_week = Scoreboard.from_raw(
-    get_json(SCOREBOARD_URL, week=5, seasontype=2)
-)
+previous_week = Scoreboard.from_raw(get_json(SCOREBOARD_URL, week=5, seasontype=2))
 
 for game in previous_week.games:
     teams = {t.home_away: t for t in game.teams}
     away, home = teams["away"], teams["home"]
-    print(
-        f"{away.abbr} {away.score} @ {home.abbr} {home.score} "
-        f"[{game.status.label}]"
-    )
+    print(f"{away.abbr} {away.score} @ {home.abbr} {home.score} [{game.status.label}]")
 ```
 
 Example output:
@@ -132,9 +127,7 @@ def quarter_scores(raw_event: dict) -> dict:
     out = {}
     for competitor in competition.get("competitors", []):
         abbr = competitor.get("team", {}).get("abbreviation", "?")
-        out[abbr] = [
-            LineScore.from_raw(q) for q in competitor.get("linescores", [])
-        ]
+        out[abbr] = [LineScore.from_raw(q) for q in competitor.get("linescores", [])]
     return out
 
 
@@ -165,7 +158,7 @@ Your calendar week tracker (from [Section 2](calendar.md#why-this-matters-a-week
 tells you the current week number. "The previous week" is then simply a subtraction:
 
 ```python
-current = 6            # from your week tracker
+current = 6  # from your week tracker
 previous = current - 1
 
 url = f"{SCOREBOARD_URL}?week={previous}&seasontype=2"

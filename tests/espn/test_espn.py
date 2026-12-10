@@ -3,11 +3,20 @@ Tests for the ESPN model layer.
 Run:  pytest -v test_models.py
 Deps: pip install pytest
 """
-import pytest
+
 from unittest.mock import Mock, patch
 
+import pytest
 from espn import (
-    GameStatus, Situation, Leader, LeaderCategory, Team, Game, Scoreboard, EspnClient, Play
+    EspnClient,
+    Game,
+    GameStatus,
+    Leader,
+    LeaderCategory,
+    Play,
+    Scoreboard,
+    Situation,
+    Team,
 )
 
 
@@ -16,65 +25,120 @@ from espn import (
 # ============================================================
 @pytest.fixture
 def status_pre():
-    return {"clock": 0.0, "displayClock": "0:00", "period": 0,
-            "type": {"state": "pre", "completed": False,
-                     "detail": "Thu, October 22nd at 8:15 PM EDT"}}
+    return {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 0,
+        "type": {
+            "state": "pre",
+            "completed": False,
+            "detail": "Thu, October 22nd at 8:15 PM EDT",
+        },
+    }
+
 
 @pytest.fixture
 def status_live():
-    return {"clock": 191.0, "displayClock": "3:11", "period": 1,
-            "type": {"state": "in", "completed": False,
-                     "detail": "3:11 - 1st Quarter"}}
+    return {
+        "clock": 191.0,
+        "displayClock": "3:11",
+        "period": 1,
+        "type": {"state": "in", "completed": False, "detail": "3:11 - 1st Quarter"},
+    }
+
 
 @pytest.fixture
 def status_final():
-    return {"clock": 0.0, "displayClock": "0:00", "period": 5,
-            "type": {"state": "post", "completed": True, "detail": "Final/OT"}}
+    return {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 5,
+        "type": {"state": "post", "completed": True, "detail": "Final/OT"},
+    }
+
 
 @pytest.fixture
 def situation_raw():
-    return {"down": 2, "distance": 8, "yardLine": 60, "possessionText": "SEA 40",
-            "isRedZone": False, "possession": "7",
-            "homeTimeouts": 3, "awayTimeouts": 2}
+    return {
+        "down": 2,
+        "distance": 8,
+        "yardLine": 60,
+        "possessionText": "SEA 40",
+        "isRedZone": False,
+        "possession": "7",
+        "homeTimeouts": 3,
+        "awayTimeouts": 2,
+    }
+
 
 @pytest.fixture
 def leader_raw():
-    return {"displayValue": "27/51, 278 YDS, 2 INT", "value": 278.0,
-            "athlete": {"id": "3912547", "fullName": "Sam Darnold"},
-            "team": {"id": "26"}}
+    return {
+        "displayValue": "27/51, 278 YDS, 2 INT",
+        "value": 278.0,
+        "athlete": {"id": "3912547", "fullName": "Sam Darnold"},
+        "team": {"id": "26"},
+    }
+
 
 @pytest.fixture
 def leader_cat_raw():
-    return {"name": "passingYards", "leaders": [
-        {"displayValue": "27/51, 278 YDS, 2 INT", "value": 278.0,
-         "athlete": {"id": "3912547", "fullName": "Sam Darnold"}}]}
+    return {
+        "name": "passingYards",
+        "leaders": [
+            {
+                "displayValue": "27/51, 278 YDS, 2 INT",
+                "value": 278.0,
+                "athlete": {"id": "3912547", "fullName": "Sam Darnold"},
+            }
+        ],
+    }
+
 
 @pytest.fixture
 def team_raw():
-    return {"id": "7", "homeAway": "home", "score": "17", "winner": True,
-            "team": {"abbreviation": "DEN", "displayName": "Denver Broncos"},
-            "records": [{"name": "overall", "summary": "4-2"}]}
+    return {
+        "id": "7",
+        "homeAway": "home",
+        "score": "17",
+        "winner": True,
+        "team": {"abbreviation": "DEN", "displayName": "Denver Broncos"},
+        "records": [{"name": "overall", "summary": "4-2"}],
+    }
+
 
 @pytest.fixture
 def event_raw(status_final, team_raw, leader_cat_raw):
-    away = {"id": "26", "homeAway": "away", "score": "14", "winner": False,
-            "team": {"abbreviation": "SEA", "displayName": "Seattle Seahawks"},
-            "records": [{"name": "overall", "summary": "3-3"}]}
-    return {"id": "401872995",
-            "name": "Seattle Seahawks at Denver Broncos",
-            "date": "2026-10-16T00:15Z",
-            "competitions": [{
+    away = {
+        "id": "26",
+        "homeAway": "away",
+        "score": "14",
+        "winner": False,
+        "team": {"abbreviation": "SEA", "displayName": "Seattle Seahawks"},
+        "records": [{"name": "overall", "summary": "3-3"}],
+    }
+    return {
+        "id": "401872995",
+        "name": "Seattle Seahawks at Denver Broncos",
+        "date": "2026-10-16T00:15Z",
+        "competitions": [
+            {
                 "id": "401872995",
                 "status": status_final,
                 "competitors": [team_raw, away],
                 "leaders": [leader_cat_raw],
-            }]}
+            }
+        ],
+    }
+
 
 @pytest.fixture
 def scoreboard_raw(event_raw):
-    return {"season": {"type": 2, "year": 2026},
-            "week": {"number": 6},
-            "events": [event_raw]}
+    return {
+        "season": {"type": 2, "year": 2026},
+        "week": {"number": 6},
+        "events": [event_raw],
+    }
 
 
 # ============================================================
@@ -138,9 +202,13 @@ class TestLeaderCategory:
         assert c.leaders[0].name == "Sam Darnold"
 
     def test_picks_top_of_many(self):
-        raw = {"name": "rushingYards", "leaders": [
-            {"displayValue": "17 CAR", "athlete": {"id": "1", "fullName": "Top"}},
-            {"displayValue": "6 CAR",  "athlete": {"id": "2", "fullName": "Second"}}]}
+        raw = {
+            "name": "rushingYards",
+            "leaders": [
+                {"displayValue": "17 CAR", "athlete": {"id": "1", "fullName": "Top"}},
+                {"displayValue": "6 CAR", "athlete": {"id": "2", "fullName": "Second"}},
+            ],
+        }
         assert LeaderCategory.from_raw(raw).leaders[0].name == "Top"
 
     def test_empty(self):
@@ -164,11 +232,13 @@ class TestTeam:
 
 @pytest.fixture
 def play_raw():
-    return {"id": "401872995754",
-            "text": "(Shotgun) J.Dobbins right guard to SEA 40 for 2 yards.",
-            "type": {"text": "Rush", "abbreviation": "RUSH"},
-            "statYardage": 2,
-            "team": {"id": "7"}}
+    return {
+        "id": "401872995754",
+        "text": "(Shotgun) J.Dobbins right guard to SEA 40 for 2 yards.",
+        "type": {"text": "Rush", "abbreviation": "RUSH"},
+        "statYardage": 2,
+        "team": {"id": "7"},
+    }
 
 
 class TestPlay:
@@ -193,6 +263,7 @@ class TestPlay:
     def test_situation_without_last_play(self, situation_raw):
         assert Situation.from_raw(situation_raw).last_play is None
 
+
 # ============================================================
 # Game
 # ============================================================
@@ -202,7 +273,7 @@ class TestGame:
         assert g.id == "401872995"
         assert g.status.is_final is True
         assert [t.abbr for t in g.teams] == ["DEN", "SEA"]
-        assert g.situation is None            # no situation in fixture
+        assert g.situation is None  # no situation in fixture
         assert len(g.leaders) == 1
 
     def test_team_by_id(self, event_raw):
@@ -238,17 +309,22 @@ class TestScoreboard:
 class TestEspnClient:
     def test_builds_url_and_params(self):
         client = EspnClient()
-        fake = Mock(); fake.json.return_value = {"events": []}
+        fake = Mock()
+        fake.json.return_value = {"events": []}
         with patch.object(client._session, "get", return_value=fake) as m:
             result = client.scoreboard(week=6, seasontype=2)
         args, kwargs = m.call_args
-        assert args[0] == "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+        assert (
+            args[0]
+            == "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+        )
         assert kwargs["params"] == {"week": 6, "seasontype": 2}
         assert result == {"events": []}
 
     def test_no_params_sends_empty(self):
         client = EspnClient()
-        fake = Mock(); fake.json.return_value = {}
+        fake = Mock()
+        fake.json.return_value = {}
         with patch.object(client._session, "get", return_value=fake) as m:
             client.scoreboard()
         assert m.call_args.kwargs["params"] == {}

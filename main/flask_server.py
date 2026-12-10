@@ -1,17 +1,19 @@
 import os
 import time
 
-from flask import Flask, Response, jsonify, request
 from cache import TTLCache
 from espn import EspnClient, Scoreboard
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
-
 
 app = Flask(__name__)
 CORS(app)
+
+
 def make_client():
     if os.getenv("ESPN_MODE") == "mock":
         from mock_espn import MockEspnClient
+
         return MockEspnClient()
     return EspnClient()
 
@@ -32,23 +34,28 @@ def cached_response(entry):
     response.headers["Cache-Control"] = "no-cache"
     return response
 
+
 @app.get("/api/weeks")
 def weeks():
     raw = api_client.calendar()
     out = []
     for section in raw.get("sections", []):
         for entry in section.get("entries", []):
-            out.append({
-                "phase": section["label"],
-                "seasontype": int(section["value"]),
-                "week": int(entry["value"]),
-                "label": entry["label"],
-                "start": entry["startDate"],
-                "end": entry["endDate"]
-            })
+            out.append(
+                {
+                    "phase": section["label"],
+                    "seasontype": int(section["value"]),
+                    "week": int(entry["value"]),
+                    "label": entry["label"],
+                    "start": entry["startDate"],
+                    "end": entry["endDate"],
+                }
+            )
     return jsonify(out)
 
+
 _team_identity = None
+
 
 def load_team_identity():
     global _team_identity
@@ -78,6 +85,7 @@ def load_team_identity():
     _team_identity = identity
     return identity
 
+
 @app.get("/api/teams")
 def teams():
     try:
@@ -86,18 +94,21 @@ def teams():
         return jsonify({"error": str(exc)}), 502
     return jsonify(list(identity.values()))
 
+
 def fetch_winprob_payload(event_id):
     raw = api_client.summary(event_id)
     series = []
     for point in raw.get("winprobability") or []:
         home = point.get("homeWinPercentage", 0.0)
         tie = point.get("tiePercentage", 0.0)
-        series.append({
-            "playId": point.get("playId"),
-            "home": home,
-            "tie": tie,
-            "away": max(0.0, 1.0 - home - tie),
-        })
+        series.append(
+            {
+                "playId": point.get("playId"),
+                "home": home,
+                "tie": tie,
+                "away": max(0.0, 1.0 - home - tie),
+            }
+        )
 
     drives = raw.get("drives") or {}
     plays = []
@@ -145,13 +156,15 @@ def fetch_winprob_payload(event_id):
         mp4 = source.get("href")
         if not mp4:
             continue
-        videos.append({
-            "id": clip.get("id"),
-            "headline": clip.get("headline") or clip.get("description") or "",
-            "duration": clip.get("duration"),
-            "poster": clip.get("thumbnail") or "",
-            "mp4": mp4,
-        })
+        videos.append(
+            {
+                "id": clip.get("id"),
+                "headline": clip.get("headline") or clip.get("description") or "",
+                "duration": clip.get("duration"),
+                "poster": clip.get("thumbnail") or "",
+                "mp4": mp4,
+            }
+        )
 
     return {"series": series, "lastPlay": last_play, "videos": videos}
 
@@ -175,7 +188,9 @@ def winprobability(event_id):
 
     return cached_response(entry)
 
+
 _standings_cache = {}
+
 
 @app.get("/api/standings")
 def standings():
@@ -209,38 +224,43 @@ def standings():
                 abbr = team.get("abbreviation", "")
                 stats = {s.get("name"): s for s in entry.get("stats") or []}
                 info = identity.get(abbr, {})
-                entries.append({
-                    "abbr": abbr,
-                    "name": team.get("displayName", ""),
-                    "record": display_stat(stats, "overall"),
-                    "wins": display_stat(stats, "wins"),
-                    "losses": display_stat(stats, "losses"),
-                    "ties": display_stat(stats, "ties"),
-                    "color": info.get("color", ""),
-                    "alternateColor": info.get("alternateColor", ""),
-                    "logo": info.get("logo", ""),
-                })
-            divisions.append({
-                "name": division.get("name", ""),
-                "abbreviation": division.get("abbreviation", ""),
-                "teams": entries,
-            })
-        conferences.append({
-            "name": conference.get("name", ""),
-            "abbreviation": conference.get("abbreviation", ""),
-            "divisions": divisions,
-        })
+                entries.append(
+                    {
+                        "abbr": abbr,
+                        "name": team.get("displayName", ""),
+                        "record": display_stat(stats, "overall"),
+                        "wins": display_stat(stats, "wins"),
+                        "losses": display_stat(stats, "losses"),
+                        "ties": display_stat(stats, "ties"),
+                        "color": info.get("color", ""),
+                        "alternateColor": info.get("alternateColor", ""),
+                        "logo": info.get("logo", ""),
+                    }
+                )
+            divisions.append(
+                {
+                    "name": division.get("name", ""),
+                    "abbreviation": division.get("abbreviation", ""),
+                    "teams": entries,
+                }
+            )
+        conferences.append(
+            {
+                "name": conference.get("name", ""),
+                "abbreviation": conference.get("abbreviation", ""),
+                "divisions": divisions,
+            }
+        )
 
     _standings_cache[cache_key] = conferences
     return jsonify(conferences)
+
 
 _last_timeouts = {}
 
 
 def fetch_week_payload(week, seasontype):
-    board = Scoreboard.from_raw(
-        api_client.scoreboard(week=week, seasontype=seasontype)
-    )
+    board = Scoreboard.from_raw(api_client.scoreboard(week=week, seasontype=seasontype))
     games = board.to_ticker()
 
     for game in games:
@@ -289,6 +309,7 @@ def week():
         return jsonify({"error": str(exc)}), 502
 
     return cached_response(entry)
+
 
 @app.get("/api/mock/status")
 def mock_status():

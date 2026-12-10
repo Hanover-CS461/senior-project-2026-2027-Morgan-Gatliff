@@ -88,7 +88,7 @@ CALENDAR_URL = (
 )
 
 response = requests.get(CALENDAR_URL)
-response.raise_for_status()          # fail loudly on 4xx/5xx
+response.raise_for_status()  # fail loudly on 4xx/5xx
 print(response.text)
 ```
 

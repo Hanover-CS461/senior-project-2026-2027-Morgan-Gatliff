@@ -24,9 +24,7 @@ with the helper from Setup:
 import json
 import requests
 
-SCOREBOARD_URL = (
-    "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
-)
+SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
 
 
 def get_json(url, **params):
@@ -276,7 +274,7 @@ class Leader:
 @dataclass(frozen=True)
 class LeaderCategory:
     name: str
-    leaders: tuple          # of Leader
+    leaders: tuple  # of Leader
 
     @classmethod
     def from_raw(cls, raw: dict) -> "LeaderCategory":
@@ -335,9 +333,9 @@ class Game:
     name: str
     date: str
     status: GameStatus
-    teams: tuple            # of Team
+    teams: tuple  # of Team
     situation: Optional[Situation]
-    leaders: tuple          # of LeaderCategory
+    leaders: tuple  # of LeaderCategory
 
     @classmethod
     def from_raw(cls, raw: dict) -> "Game":
@@ -348,13 +346,10 @@ class Game:
             name=raw.get("name", ""),
             date=raw.get("date", ""),
             status=GameStatus.from_raw(competition.get("status", {})),
-            teams=tuple(
-                Team.from_raw(c) for c in competition.get("competitors", [])
-            ),
+            teams=tuple(Team.from_raw(c) for c in competition.get("competitors", [])),
             situation=Situation.from_raw(situation) if situation else None,
             leaders=tuple(
-                LeaderCategory.from_raw(c)
-                for c in competition.get("leaders", [])
+                LeaderCategory.from_raw(c) for c in competition.get("leaders", [])
             ),
         )
 
@@ -370,7 +365,7 @@ situation else None` means the rest of the app can simply check `if game.situati
 ```python
 @dataclass(frozen=True)
 class Scoreboard:
-    games: tuple            # of Game
+    games: tuple  # of Game
     week: Optional[int]
     season: Optional[int]
 
