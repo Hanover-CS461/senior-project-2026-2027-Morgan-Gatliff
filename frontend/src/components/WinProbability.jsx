@@ -33,7 +33,11 @@ export default function WinProbability({ series, loading, error, home, away }) {
 
   const width = 100
   const height = 100
-  const points = linePoints(series.map((point) => point.home), width, height)
+  const points = linePoints(
+    series.map((point) => point.home),
+    width,
+    height,
+  )
   const latest = series[series.length - 1]
   const homePct = Math.round(latest.home * 100)
   const awayPct = Math.round(latest.away * 100)

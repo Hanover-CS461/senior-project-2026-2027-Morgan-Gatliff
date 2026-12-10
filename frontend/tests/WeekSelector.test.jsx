@@ -20,7 +20,7 @@ describe('WeekSelector', () => {
         onNext={onNext}
         canPrev
         canNext
-      />
+      />,
     )
 
     expect(screen.getByText('Week 1')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('WeekSelector', () => {
         onNext={vi.fn()}
         canPrev={false}
         canNext={false}
-      />
+      />,
     )
 
     expect(screen.getByLabelText('Previous week')).toBeDisabled()

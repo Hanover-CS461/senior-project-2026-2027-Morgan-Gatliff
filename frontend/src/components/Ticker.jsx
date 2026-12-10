@@ -63,7 +63,7 @@ export default function Ticker({ games, featuredId, onSelect }) {
     <section className="ticker" aria-label="All games" ref={scrollerRef}>
       {loop.map((game, index) => {
         const teams = Object.fromEntries(
-          game.teams.map((team) => [team.homeAway, team])
+          game.teams.map((team) => [team.homeAway, team]),
         )
         const away = teams.away ?? game.teams[0]
         const home = teams.home ?? game.teams[1]

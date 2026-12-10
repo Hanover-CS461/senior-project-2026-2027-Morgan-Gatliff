@@ -26,8 +26,8 @@ export default function DivisionStandings({ conferences, favorite }) {
 
   const favoriteConference = conferences.find((item) =>
     item.divisions.some((division) =>
-      division.teams.some((team) => team.abbr === favorite)
-    )
+      division.teams.some((team) => team.abbr === favorite),
+    ),
   )
 
   const conference =
@@ -41,7 +41,11 @@ export default function DivisionStandings({ conferences, favorite }) {
         <span className="standings__label">Division Standings</span>
 
         {conferences.length > 1 && (
-          <div className="standings__tabs" role="tablist" aria-label="Conference">
+          <div
+            className="standings__tabs"
+            role="tablist"
+            aria-label="Conference"
+          >
             {conferences.map((item) => {
               const label = conferenceLabel(item)
               const isActive = item === conference

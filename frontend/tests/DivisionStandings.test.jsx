@@ -69,13 +69,15 @@ const conferences = [
 describe('DivisionStandings', () => {
   it('shows the conference divisions and marks the favorite', () => {
     const { container } = render(
-      <DivisionStandings conferences={conferences} favorite="BUF" />
+      <DivisionStandings conferences={conferences} favorite="BUF" />,
     )
 
     expect(screen.getByText('AFC East')).toBeInTheDocument()
     expect(screen.getByText('AFC West')).toBeInTheDocument()
     expect(screen.getByText('5-1')).toBeInTheDocument()
-    expect(container.querySelectorAll('.standings__team--favorite')).toHaveLength(1)
+    expect(
+      container.querySelectorAll('.standings__team--favorite'),
+    ).toHaveLength(1)
   })
 
   it('switches between AFC and NFC', () => {

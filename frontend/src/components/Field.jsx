@@ -60,9 +60,8 @@ export default function Field({ situation, home, away, status, favorite }) {
   const findTeam = (id) =>
     id == null
       ? null
-      : [home, away].find(
-          (team) => team && String(team.id) === String(id)
-        ) ?? null
+      : ([home, away].find((team) => team && String(team.id) === String(id)) ??
+        null)
 
   if (situation) {
     const rawYard = situation.yardLine
@@ -87,7 +86,8 @@ export default function Field({ situation, home, away, status, favorite }) {
     }
 
     if (status.label === 'Halftime') {
-      possessionTeam = Math.max(homeScore, awayScore) === homeScore ? home : away
+      possessionTeam =
+        Math.max(homeScore, awayScore) === homeScore ? home : away
       yard = 50
     }
   } else if (isPost) {
@@ -132,9 +132,16 @@ export default function Field({ situation, home, away, status, favorite }) {
         })}
 
         {hasBall && (
-          <span className="field__ball" style={{ left: possessionTeam === away ? `${yard}%` : `${100 - yard}%`}}>
+          <span
+            className="field__ball"
+            style={{
+              left: possessionTeam === away ? `${yard}%` : `${100 - yard}%`,
+            }}
+          >
             <FootballIcon team={possessionTeam} />
-            <span className="field__yard">{isPost ? '100' :  Math.round(Math.min(yard, 100 - yard)) }</span>
+            <span className="field__yard">
+              {isPost ? '100' : Math.round(Math.min(yard, 100 - yard))}
+            </span>
           </span>
         )}
       </div>

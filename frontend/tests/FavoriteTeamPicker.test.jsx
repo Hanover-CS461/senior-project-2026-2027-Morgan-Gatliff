@@ -17,7 +17,7 @@ describe('FavoriteTeamPicker', () => {
         value="DEN"
         onChange={onChange}
         liveTeams={new Set(['BUF'])}
-      />
+      />,
     )
 
     fireEvent.click(screen.getByLabelText('Choose favorite team'))
@@ -34,7 +34,7 @@ describe('FavoriteTeamPicker', () => {
         value="DEN"
         onChange={vi.fn()}
         liveTeams={new Set(['BUF'])}
-      />
+      />,
     )
 
     fireEvent.click(screen.getByLabelText('Choose favorite team'))

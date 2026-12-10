@@ -35,10 +35,10 @@ describe('Field', () => {
         away={away}
         status={{ state: 'pre' }}
         favorite="DEN"
-      />
+      />,
     )
     expect(
-      screen.getByText('50', { selector: '.field__yard' })
+      screen.getByText('50', { selector: '.field__yard' }),
     ).toBeInTheDocument()
   })
 
@@ -50,7 +50,7 @@ describe('Field', () => {
         away={away}
         status={{ state: 'in' }}
         favorite="DEN"
-      />
+      />,
     )
     expect(screen.getByText('42')).toBeInTheDocument()
     expect(container.querySelector('.field__ball')).toHaveStyle({
@@ -74,7 +74,7 @@ describe('Field', () => {
         away={{ ...away, logo: 'https://example.com/sea.png' }}
         status={{ state: 'in' }}
         favorite="DEN"
-      />
+      />,
     )
     expect(screen.getByAltText('Denver Broncos logo')).toBeInTheDocument()
     expect(container.querySelector('.field__ball')).toHaveStyle({
@@ -91,7 +91,7 @@ describe('Field', () => {
         away={away}
         status={{ state: 'post' }}
         favorite="DEN"
-      />
+      />,
     )
     expect(screen.getByText('100')).toBeInTheDocument()
     expect(container.querySelector('.field__ball')).toHaveStyle({
@@ -108,7 +108,7 @@ describe('Field', () => {
         away={winner}
         status={{ state: 'post' }}
         favorite="DEN"
-      />
+      />,
     )
     expect(screen.getByText('100')).toBeInTheDocument()
     expect(container.querySelector('.field__ball')).toHaveStyle({

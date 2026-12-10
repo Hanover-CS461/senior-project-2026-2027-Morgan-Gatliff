@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 
-export function useWinProbability(eventId, live = false, enabled = true, intervalMs = 60000) {
+export function useWinProbability(
+  eventId,
+  live = false,
+  enabled = true,
+  intervalMs = 60000,
+) {
   const [series, setSeries] = useState([])
   const [lastPlay, setLastPlay] = useState(null)
   const [videos, setVideos] = useState([])
@@ -58,7 +63,13 @@ export function useWinProbability(eventId, live = false, enabled = true, interva
   }, [eventId, live, enabled, intervalMs])
 
   if (!enabled) {
-    return { series: [], lastPlay: null, videos: [], loading: false, error: null }
+    return {
+      series: [],
+      lastPlay: null,
+      videos: [],
+      loading: false,
+      error: null,
+    }
   }
 
   const matches = loadedEventId === eventId

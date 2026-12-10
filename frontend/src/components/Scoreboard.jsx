@@ -160,9 +160,7 @@ function LatestPlay({ play, timeouts, home, away }) {
     <section className="latest-play">
       <div className="latest-play__head">
         <span className="latest-play__label">Latest Play</span>
-        {play?.type && (
-          <span className="latest-play__type">{play.type}</span>
-        )}
+        {play?.type && <span className="latest-play__type">{play.type}</span>}
       </div>
 
       <p
@@ -193,10 +191,7 @@ function LatestPlay({ play, timeouts, home, away }) {
           {timeoutTeams.map(({ team, remaining }) => (
             <span className="latest-play__timeouts-team" key={team.abbr}>
               <span className="latest-play__timeouts-abbr">{team.abbr}</span>
-              <TimeoutDots
-                remaining={remaining}
-                color={readableColor(team)}
-              />
+              <TimeoutDots remaining={remaining} color={readableColor(team)} />
             </span>
           ))}
         </div>
@@ -205,9 +200,15 @@ function LatestPlay({ play, timeouts, home, away }) {
   )
 }
 
-export default function Scoreboard({ game, weekSelector, favorite, season, onSelectTeam }) {
+export default function Scoreboard({
+  game,
+  weekSelector,
+  favorite,
+  season,
+  onSelectTeam,
+}) {
   const teams = Object.fromEntries(
-    game.teams.map((team) => [team.homeAway, team])
+    game.teams.map((team) => [team.homeAway, team]),
   )
   const away = teams.away ?? game.teams[0]
   const home = teams.home ?? game.teams[1]
@@ -220,9 +221,9 @@ export default function Scoreboard({ game, weekSelector, favorite, season, onSel
   const details = useWinProbability(
     game.id,
     status.state === 'in',
-    status.state !== 'pre'
+    status.state !== 'pre',
   )
-  
+
   const isPost = status.state === 'post'
   const isLive = status.state === 'in'
   const paused = isPost || status.label === 'Halftime'
@@ -232,8 +233,7 @@ export default function Scoreboard({ game, weekSelector, favorite, season, onSel
   return (
     <section className="scoreboard">
       <div className="scoreboard__teams">
-        
-      <TeamPanel
+        <TeamPanel
           team={away}
           side="Away"
           leading={isLeading(away, home, status.state)}
@@ -253,20 +253,25 @@ export default function Scoreboard({ game, weekSelector, favorite, season, onSel
               {status.label}
             </span>
           )}
-          {situation && status.label !== "Halftime" && (
+          {situation && status.label !== 'Halftime' && (
             <div className="scoreboard__meta">
-                <span>
-                    {situation.down > 0
-                    ? `${situation.down} & ${situation.distance}`
-                    : 'In progress'}
-                </span>
-                <span>
-                    {situation.possessionText || `Ball on the ${situation.yardLine}`}
-                </span>
-                {situation.isRedZone && <span className="red-zone">Red Zone</span>}
-                {lastPlay.type === 'Penalty' && <span className='penalty-marker'>Penalty</span>}
-                </div>
-            )}
+              <span>
+                {situation.down > 0
+                  ? `${situation.down} & ${situation.distance}`
+                  : 'In progress'}
+              </span>
+              <span>
+                {situation.possessionText ||
+                  `Ball on the ${situation.yardLine}`}
+              </span>
+              {situation.isRedZone && (
+                <span className="red-zone">Red Zone</span>
+              )}
+              {lastPlay.type === 'Penalty' && (
+                <span className="penalty-marker">Penalty</span>
+              )}
+            </div>
+          )}
         </div>
 
         <TeamPanel
@@ -276,7 +281,6 @@ export default function Scoreboard({ game, weekSelector, favorite, season, onSel
           isFavorite={home.abbr === favorite}
           onSelect={onSelectTeam}
         />
-
       </div>
 
       <Field

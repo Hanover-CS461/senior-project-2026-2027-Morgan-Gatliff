@@ -94,7 +94,7 @@ function App() {
 
   const [selected, setSelected] = useState(null)
   const [favorite, setFavorite] = useState(
-    () => localStorage.getItem(FAVORITE_KEY) ?? 'DEN'
+    () => localStorage.getItem(FAVORITE_KEY) ?? 'DEN',
   )
   const [pinnedTeam, setPinnedTeam] = useState(null)
 
@@ -142,8 +142,7 @@ function App() {
   const index = active
     ? weeks.findIndex(
         (entry) =>
-          entry.week === active.week &&
-          entry.seasontype === active.seasontype
+          entry.week === active.week && entry.seasontype === active.seasontype,
       )
     : -1
 
@@ -154,7 +153,11 @@ function App() {
     }
   }
 
-  const isOffCurrent = !!selected && !!current && (selected.week !== current.week || selected.seasontype !== current.seasontype)
+  const isOffCurrent =
+    !!selected &&
+    !!current &&
+    (selected.week !== current.week ||
+      selected.seasontype !== current.seasontype)
 
   function handleCurrentWeek() {
     setSelected(null)
@@ -222,7 +225,6 @@ function App() {
         </div>
       </header>
 
-
       {activeTeamOnBye ? (
         <section className="bye">
           {weekSelector}
@@ -248,8 +250,7 @@ function App() {
         featuredId={featured?.id}
         onSelect={(game) => {
           const homeTeam =
-            game.teams.find((team) => team.homeAway === 'home') ??
-            game.teams[0]
+            game.teams.find((team) => team.homeAway === 'home') ?? game.teams[0]
           setPinnedTeam(homeTeam.abbr)
         }}
       />

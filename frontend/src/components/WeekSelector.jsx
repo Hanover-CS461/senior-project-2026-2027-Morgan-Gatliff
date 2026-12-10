@@ -32,7 +32,7 @@ export default function WeekSelector({
   const entry = active
     ? weeks.find(
         (item) =>
-          item.week === active.week && item.seasontype === active.seasontype
+          item.week === active.week && item.seasontype === active.seasontype,
       )
     : null
 

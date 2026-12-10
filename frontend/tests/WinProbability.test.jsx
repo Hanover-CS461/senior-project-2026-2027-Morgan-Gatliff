@@ -18,7 +18,7 @@ describe('WinProbability', () => {
         error={null}
         home={home}
         away={away}
-      />
+      />,
     )
 
     expect(screen.getByText(/DEN 70%/)).toBeInTheDocument()
@@ -33,11 +33,11 @@ describe('WinProbability', () => {
         error={null}
         home={home}
         away={away}
-      />
+      />,
     )
 
     expect(
-      screen.getByText('Appears once the game starts.')
+      screen.getByText('Appears once the game starts.'),
     ).toBeInTheDocument()
   })
 })
